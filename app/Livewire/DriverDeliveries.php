@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Dispatch;
 use App\Models\Driver;
 use App\Models\User;
+use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ use Livewire\Component;
 #[Title('Driver Deliveries')]
 class DriverDeliveries extends Component
 {
-    public function updateStatus(int $dispatchId): void
+    public function updateStatus(int $dispatchId, string $status): void
     {
         $this->resetValidation('status');
 
@@ -25,20 +26,23 @@ class DriverDeliveries extends Component
             ->whereDate('delivery_datetime', today())
             ->findOrFail($dispatchId);
 
-        $nextStatus = match ($dispatch->status) {
-            'staged' => 'in_transit',
-            'in_transit' => 'delivered',
+        $driverStatus = match ($status) {
+            'in_transit' => 'in_transit',
+            'delivered' => 'delivered',
+            'completed' => 'completed',
             default => null,
         };
 
-        if ($nextStatus === null) {
-            $this->addError('status', 'This delivery cannot be advanced from its current status.');
+        if ($driverStatus === null) {
+            $this->addError('status', 'Drivers cannot set a delivery to Staged.');
 
             return;
         }
 
-        $dispatch->update(['status' => $nextStatus]);
-        session()->flash('status', 'Delivery status updated.');
+        $dispatch->status = $driverStatus;
+        $dispatch->save();
+
+        Flux::toast(text: 'Delivery status updated.', duration: 5000, variant: 'success');
     }
 
     public function logout(): RedirectResponse
@@ -64,7 +68,17 @@ class DriverDeliveries extends Component
         return view('livewire.driver-deliveries', [
             'dispatches' => $dispatches,
             'statuses' => Dispatch::STATUSES,
+            'driverStatuses' => $this->driverStatuses(),
         ]);
+    }
+
+    /** @return array<string, string> */
+    private function driverStatuses(): array
+    {
+        $statuses = Dispatch::STATUSES;
+        unset($statuses['staged']);
+
+        return $statuses;
     }
 
     private function activeDriver(): Driver

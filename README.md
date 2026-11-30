@@ -48,7 +48,7 @@ These are development-only credentials. Running the seeder resets this account's
 
 ## Driver deliveries
 
-All users sign in through `/login`. After authentication, users with an active driver profile are sent to `/driver`; other users are sent to `/dashboard`. Drivers cannot access staff dashboard, management, or settings pages. The driver portal keeps its own layout without the staff sidebar and lists only that driver's deliveries scheduled for today. Drivers can move a dispatch from Staged to In Transit to Delivered. Staff continue to mark deliveries Completed. Location links open Google Maps in a new tab.
+All users sign in through `/login`. After authentication, users with an active driver profile are sent to `/driver`; other users are sent to `/dashboard`. Drivers cannot access staff dashboard, management, or settings pages. The driver portal keeps its own layout without the staff sidebar and lists only that driver's deliveries scheduled for today. Drivers can set any dispatch status except Staged; status transitions are recorded in dispatch history, and the portal displays the dispatch's last updated time. Location links open Google Maps in a new tab.
 
 The demo driver created by the seeders can sign in with `dylan.brody@example.test` / `admin`. These are development-only credentials; do not use them outside a local environment.
 

@@ -351,6 +351,28 @@ it('applies dispatch status filters to every search match', function () {
         ->assertSee('No dispatches found.');
 });
 
+it('records dispatch status changes made in the management page', function () {
+    $dispatch = Dispatch::factory()->create(['status' => 'staged']);
+
+    Livewire::test(DispatchManager::class)
+        ->set('recordId', $dispatch->id)
+        ->set('form.driver_id', $dispatch->driver_id)
+        ->set('form.client_location_id', $dispatch->client_location_id)
+        ->set('form.kit_id', $dispatch->kit_id)
+        ->set('form.status', 'completed')
+        ->set('form.queue_position', $dispatch->queue_position)
+        ->set('form.delivery_datetime', '')
+        ->call('save')
+        ->assertRedirect(route('dispatches.index'));
+
+    $this->assertDatabaseHas('dispatch_status_histories', [
+        'dispatch_id' => $dispatch->id,
+        'previous_status' => 'staged',
+        'new_status' => 'completed',
+        'changed_by_user_id' => auth()->id(),
+    ]);
+});
+
 it('paginates dispatch listings ten records at a time', function () {
     $driver = Driver::factory()->create();
     $location = ClientLocation::factory()->create();

@@ -7,6 +7,7 @@ use App\Models\Driver;
 use App\Models\Kit;
 use App\Models\User;
 use Database\Seeders\DriverSeeder;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 
 test('drivers use the single login page and land on the driver portal', function () {
@@ -106,6 +107,7 @@ test('drivers see only their own deliveries scheduled for today', function () {
 
     $this->get(route('driver.deliveries'))
         ->assertOk()
+        ->assertSee('position="top center"', false)
         ->assertDontSee('Dashboard')
         ->assertDontSee('Operations')
         ->assertDontSee('Dispatches')
@@ -119,26 +121,85 @@ test('drivers see only their own deliveries scheduled for today', function () {
         ->assertDontSee('Other Driver Studio');
 });
 
-test('drivers can advance their own dispatches but cannot mark them completed', function () {
+test('drivers can reset their own dispatch to each non-staged status and see its update time', function () {
+    $this->travelTo(Carbon::parse('2026-11-30 15:30:00'));
+
     $user = User::factory()->create();
     $driver = Driver::factory()->for($user)->create();
     $dispatch = Dispatch::factory()
+        ->for($driver)
+        ->create([
+            'status' => 'delivered',
+            'delivery_datetime' => today()->setTime(15, 30),
+        ]);
+
+    $component = Livewire::actingAs($user)->test(DriverDeliveries::class);
+
+    $previousStatus = 'delivered';
+
+    foreach (['in_transit', 'delivered', 'completed'] as $status) {
+        $component->call('updateStatus', $dispatch->id, $status)
+            ->assertHasNoErrors()
+            ->assertDispatched('toast-show', duration: 5000)
+            ->assertSee('Last updated: Nov 30, 2026 3:30 PM');
+
+        $updatedDispatch = $dispatch->fresh();
+
+        expect($updatedDispatch->status)->toBe($status);
+        expect($updatedDispatch->updated_at?->format('Y-m-d H:i:s'))
+            ->toBe('2026-11-30 15:30:00');
+
+        $this->assertDatabaseHas('dispatch_status_histories', [
+            'dispatch_id' => $dispatch->id,
+            'previous_status' => $previousStatus,
+            'new_status' => $status,
+            'changed_by_user_id' => $user->id,
+            'changed_at' => '2026-11-30 15:30:00',
+        ]);
+
+        $previousStatus = $status;
+    }
+});
+
+test('drivers cannot set a dispatch status to staged', function () {
+    $user = User::factory()->create();
+    $driver = Driver::factory()->for($user)->create();
+    $dispatch = Dispatch::factory()
+        ->for($driver)
+        ->create([
+            'status' => 'delivered',
+            'delivery_datetime' => today()->setTime(15, 30),
+        ]);
+
+    Livewire::actingAs($user)
+        ->test(DriverDeliveries::class)
+        ->call('updateStatus', $dispatch->id, 'staged')
+        ->assertHasErrors(['status']);
+
+    $updatedDispatch = $dispatch->fresh();
+
+    expect($updatedDispatch->status)->toBe('delivered');
+    $this->assertDatabaseMissing('dispatch_status_histories', [
+        'dispatch_id' => $dispatch->id,
+    ]);
+});
+
+test('driver delivery cards offer each status except staged', function () {
+    $user = User::factory()->create();
+    $driver = Driver::factory()->for($user)->create();
+    Dispatch::factory()
         ->for($driver)
         ->create([
             'status' => 'staged',
             'delivery_datetime' => today()->setTime(15, 30),
         ]);
 
-    $component = Livewire::actingAs($user)->test(DriverDeliveries::class);
-
-    $component->call('updateStatus', $dispatch->id)->assertHasNoErrors();
-    expect($dispatch->fresh()->status)->toBe('in_transit');
-
-    $component->call('updateStatus', $dispatch->id)->assertHasNoErrors();
-    expect($dispatch->fresh()->status)->toBe('delivered');
-
-    $component->call('updateStatus', $dispatch->id)->assertHasErrors(['status']);
-    expect($dispatch->fresh()->status)->toBe('delivered');
+    Livewire::actingAs($user)
+        ->test(DriverDeliveries::class)
+        ->assertSee('Set In Transit')
+        ->assertSee('Set Delivered')
+        ->assertSee('Set Completed')
+        ->assertDontSee('Set Staged');
 });
 
 test('drivers cannot update another drivers dispatch', function () {
@@ -151,7 +212,7 @@ test('drivers cannot update another drivers dispatch', function () {
 
     Livewire::actingAs($user)
         ->test(DriverDeliveries::class)
-        ->call('updateStatus', $dispatch->id)
+        ->call('updateStatus', $dispatch->id, 'completed')
         ->assertStatus(404);
 });
 
