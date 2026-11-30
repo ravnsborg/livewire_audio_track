@@ -46,6 +46,12 @@ Public registration is not enabled. The main seeder creates a verified local acc
 
 These are development-only credentials. Running the seeder resets this account's password to `admin`; do not use these credentials outside a local environment.
 
+## Driver deliveries
+
+Drivers sign in at `/driver/login` with their existing user account. An active driver profile must be assigned to that account in the Users page. Driver accounts are redirected to the separate driver portal and cannot access staff dashboard, management, or settings pages. The portal lists only that driver's deliveries scheduled for today and lets the driver move a dispatch from Staged to In Transit to Delivered. Staff continue to mark deliveries Completed. Location links open Google Maps in a new tab.
+
+The demo driver created by the seeders can sign in with `dylan.brody@example.test` / `admin`. These are development-only credentials; do not use them outside a local environment.
+
 ## Demo data
 
 The main seeder creates sample categories, kits, items, clients, client locations, a driver, and a dispatch:
@@ -70,11 +76,13 @@ php artisan test
 
 ## Main routes
 
-All management pages require an authenticated, verified user.
+Staff management pages require an authenticated, verified non-driver account.
 
 | Page | Path |
 | --- | --- |
 | Dashboard | `/dashboard` |
+| Driver login | `/driver/login` |
+| Driver deliveries | `/driver` |
 | Users | `/users` |
 | Item categories | `/categories` |
 | Items | `/items` |

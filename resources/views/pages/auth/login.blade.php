@@ -50,5 +50,9 @@
             </div>
         </form>
 
+        <p class="text-center text-sm text-neutral-600 dark:text-neutral-400">
+            <a href="{{ route('driver.login') }}" class="text-indigo-600 hover:underline dark:text-indigo-400">Driver delivery login</a>
+        </p>
+
     </div>
 </x-layouts::auth>

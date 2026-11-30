@@ -8,6 +8,8 @@ use Illuminate\Database\Seeder;
 
 class DriverSeeder extends Seeder
 {
+    private const PASSWORD = 'admin';
+
     /**
      * Run the database seeds.
      */
@@ -15,12 +17,12 @@ class DriverSeeder extends Seeder
     {
         $user = User::factory()->create([
             'name' => 'Dylan Brody',
+            'email' => 'dylan.brody@example.test',
+            'password' => self::PASSWORD,
         ]);
 
         Driver::factory()
             ->for($user)
-            ->create([
-                'status' => 'active',
-            ]);
+            ->create(['status' => 'active']);
     }
 }
