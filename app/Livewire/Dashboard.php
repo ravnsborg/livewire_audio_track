@@ -29,7 +29,7 @@ class Dashboard extends Component
         $drivers = Driver::query()
             ->with('user:id,name')
             ->get(['id', 'user_id'])
-            ->sortBy(fn (Driver $driver): string => $driver->user->name);
+            ->sortBy(fn(Driver $driver): string => $driver->user->name);
 
         return view('livewire.dashboard', [
             'totalKits' => Kit::query()->count(),
@@ -44,7 +44,7 @@ class Dashboard extends Component
             'dispatches' => Dispatch::query()
                 ->with(['clientLocation.client:id,name', 'kit:id,kit_number', 'driver.user:id,name'])
                 ->whereDate('delivery_datetime', today())
-                ->when($this->driverFilter !== '', fn ($query) => $query->where('driver_id', $this->driverFilter))
+                ->when($this->driverFilter !== '', fn($query) => $query->where('driver_id', $this->driverFilter))
                 ->orderBy('queue_position')
                 ->orderBy('id')
                 ->paginate(10),
