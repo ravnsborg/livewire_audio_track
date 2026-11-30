@@ -11,29 +11,9 @@ use App\Livewire\Resources\DispatchManager;
 use App\Livewire\Resources\ItemManager;
 use App\Livewire\Resources\KitManager;
 use App\Livewire\Resources\UserManager;
-use App\Models\User;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
-
-Route::get('driver/login', function (Request $request): View|RedirectResponse {
-    $user = $request->user();
-
-    if ($user instanceof User) {
-        if ($user->driver()->where('status', 'active')->exists()) {
-            return redirect()->route('driver.deliveries');
-        }
-
-        return redirect()->route('dashboard');
-    }
-
-    $request->session()->put('url.intended', route('driver.deliveries'));
-
-    return view('pages.driver-login');
-})->name('driver.login');
 
 Route::get('driver', DriverDeliveries::class)
     ->middleware(EnsureDriverAccess::class)

@@ -9,16 +9,16 @@ use App\Models\User;
 use Database\Seeders\DriverSeeder;
 use Livewire\Livewire;
 
-test('drivers can sign in through the dedicated login page', function () {
+test('drivers use the single login page and land on the driver portal', function () {
     $user = User::factory()->create([
         'email' => 'driver@example.test',
     ]);
     Driver::factory()->for($user)->create();
 
-    $this->get(route('driver.login'))
+    $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Driver delivery login')
-        ->assertSessionHas('url.intended', route('driver.deliveries'));
+        ->assertDontSee('Driver delivery login');
+    $this->get('/driver/login')->assertNotFound();
 
     $this->post(route('login.store'), [
         'email' => 'driver@example.test',
@@ -31,7 +31,7 @@ test('drivers can sign in through the dedicated login page', function () {
 
 test('only active driver profiles may view the driver portal', function () {
     $this->get(route('driver.deliveries'))
-        ->assertRedirect(route('driver.login'));
+        ->assertRedirect(route('login'));
 
     $user = User::factory()->create();
     $this->actingAs($user)
@@ -46,19 +46,19 @@ test('only active driver profiles may view the driver portal', function () {
         ->assertForbidden();
 });
 
-test('staff accounts that use the driver sign in are sent to the staff dashboard', function () {
+test('non-driver users use the single login page and land on the staff dashboard', function () {
     $user = User::factory()->create([
         'email' => 'staff@example.test',
     ]);
 
-    $this->get(route('driver.login'))->assertOk();
+    $this->get(route('login'))->assertOk();
     $this->post(route('login.store'), [
         'email' => 'staff@example.test',
         'password' => 'password',
-    ])->assertRedirect(route('driver.deliveries'));
+    ])->assertRedirect(route('dashboard'));
 
-    $this->get(route('driver.deliveries'))
-        ->assertRedirect(route('dashboard'));
+    $this->get(route('dashboard'))->assertOk();
+    $this->get(route('driver.deliveries'))->assertRedirect(route('dashboard'));
 });
 
 test('driver accounts cannot access staff dashboard or settings pages', function () {
@@ -108,6 +108,7 @@ test('drivers see only their own deliveries scheduled for today', function () {
         ->assertOk()
         ->assertDontSee('Dashboard')
         ->assertDontSee('Operations')
+        ->assertDontSee('Dispatches')
         ->assertSee('Downtown Studio')
         ->assertSee('300 Main Street, Denver, CO')
         ->assertSee('KIT-TODAY')
@@ -161,14 +162,14 @@ test('drivers can log out from the delivery portal', function () {
 
     Livewire::test(DriverDeliveries::class)
         ->call('logout')
-        ->assertRedirect(route('driver.login'));
+        ->assertRedirect(route('login'));
 
     $this->assertGuest();
 });
 
 test('the seeded driver can sign in with the driver credentials', function () {
     $this->seed(DriverSeeder::class);
-    $this->get(route('driver.login'))->assertOk();
+    $this->get(route('login'))->assertOk();
 
     $this->post(route('login.store'), [
         'email' => 'dylan.brody@example.test',

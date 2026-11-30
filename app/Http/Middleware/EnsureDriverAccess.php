@@ -14,7 +14,7 @@ class EnsureDriverAccess
         $user = $request->user();
 
         if (! $user instanceof User) {
-            return redirect()->route('driver.login');
+            return redirect()->route('login');
         }
 
         if (! $user->isDriver()) {

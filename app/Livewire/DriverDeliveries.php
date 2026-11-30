@@ -47,7 +47,7 @@ class DriverDeliveries extends Component
         session()->invalidate();
         session()->regenerateToken();
 
-        return redirect()->route('driver.login');
+        return redirect()->route('login');
     }
 
     public function render(): View
