@@ -234,6 +234,12 @@ it('creates clients and validates optional email addresses', function () {
         ->assertHasErrors(['form.email' => 'email']);
 });
 
+it('generates distinct travel company names for clients', function () {
+    $clients = Client::factory()->count(5)->create();
+
+    expect($clients->pluck('name')->unique())->toHaveCount(5);
+});
+
 it('paginates client listings ten records at a time', function () {
     foreach (range(1, 11) as $number) {
         Client::factory()->create([
@@ -272,6 +278,18 @@ it('creates client locations only for existing clients', function () {
         ->set('form.address', '200 Main Street')
         ->call('save')
         ->assertHasErrors(['form.client_id' => 'exists']);
+});
+
+it('generates unique landmark titles for each client location', function () {
+    $client = Client::factory()->create();
+
+    $locations = ClientLocation::factory()
+        ->count(2)
+        ->for($client)
+        ->create();
+
+    expect($locations->pluck('client_id')->unique()->all())->toBe([$client->id])
+        ->and($locations->pluck('title')->unique())->toHaveCount(2);
 });
 
 it('applies client filters together with the location search', function () {

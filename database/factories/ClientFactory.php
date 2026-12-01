@@ -21,6 +21,11 @@ class ClientFactory extends Factory
         'Gladiator City Tours',
         'Bella Roma Travel',
         'Ancient Rome Journeys',
+        'Rome Hidden Gems Tours',
+        'Rome City Walks',
+        'Tiber River Tours',
+        'Roman Empire Excursions',
+        'Trastevere Walking Tours',
     ];
 
     /**
@@ -31,7 +36,7 @@ class ClientFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->randomElement(self::CLIENT_NAMES),
+            'name' => fake()->unique()->randomElement(self::CLIENT_NAMES),
             'primary_contact_name' => fake()->name(),
             'phone' => fake()->phoneNumber(),
             'email' => fake()->unique()->companyEmail(),
