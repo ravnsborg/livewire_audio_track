@@ -48,7 +48,7 @@ it('seeds a verified local user with a usable password and no duplicate on rerun
     $this->seed(UserSeeder::class);
     $this->seed(UserSeeder::class);
 
-    $user = User::query()->where('email', 'ravnsborg@gmail.com')->firstOrFail();
+    $user = User::query()->where('email', 'admin@audiotrack.com')->firstOrFail();
 
     expect($user->name)->toBe('Local Admin')
         ->and($user->email_verified_at)->not->toBeNull()

@@ -259,7 +259,7 @@ test('the seeded driver can sign in with the driver credentials', function () {
     $this->get(route('login'))->assertOk();
 
     $this->post(route('login.store'), [
-        'email' => 'dylan.brody@example.test',
+        'email' => 'joedriver@audiotrack.com',
         'password' => 'admin',
     ])->assertRedirect(route('driver.deliveries'));
 
