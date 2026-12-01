@@ -121,6 +121,33 @@ test('drivers see only their own deliveries scheduled for today', function () {
         ->assertDontSee('Other Driver Studio');
 });
 
+test('drivers see todays deliveries in ascending delivery time', function () {
+    $user = User::factory()->create();
+    $driver = Driver::factory()->for($user)->create();
+
+    $earlierLocation = ClientLocation::factory()->create(['title' => 'Earlier Delivery']);
+    Dispatch::factory()
+        ->for($driver)
+        ->for($earlierLocation)
+        ->create([
+            'delivery_datetime' => today()->setTime(8, 0),
+            'queue_position' => 2,
+        ]);
+
+    $laterLocation = ClientLocation::factory()->create(['title' => 'Later Delivery']);
+    Dispatch::factory()
+        ->for($driver)
+        ->for($laterLocation)
+        ->create([
+            'delivery_datetime' => today()->setTime(10, 0),
+            'queue_position' => 1,
+        ]);
+
+    Livewire::actingAs($user)
+        ->test(DriverDeliveries::class)
+        ->assertSeeInOrder(['Earlier Delivery', 'Later Delivery']);
+});
+
 test('drivers can reset their own dispatch to each non-staged status and see its update time', function () {
     $this->travelTo(Carbon::parse('2026-11-30 15:30:00'));
 

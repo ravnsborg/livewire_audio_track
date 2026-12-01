@@ -59,8 +59,8 @@ class DriverDeliveries extends Component
             ->dispatches()
             ->with(['clientLocation', 'kit'])
             ->whereDate('delivery_datetime', today())
+            ->orderBy('delivery_datetime', 'asc')
             ->orderBy('queue_position')
-            ->orderBy('delivery_datetime')
             ->orderBy('id')
             ->get();
 
