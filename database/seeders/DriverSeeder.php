@@ -8,6 +8,10 @@ use Illuminate\Database\Seeder;
 
 class DriverSeeder extends Seeder
 {
+    private const DRIVER_NAME = 'Joe Driver';
+
+    private const EMAIL = 'joedriver@audiotrack.com';
+
     private const PASSWORD = 'admin';
 
     /**
@@ -16,8 +20,8 @@ class DriverSeeder extends Seeder
     public function run(): void
     {
         $user = User::factory()->create([
-            'name' => 'Dylan Brody',
-            'email' => 'dylan.brody@example.test',
+            'name' => self::DRIVER_NAME,
+            'email' => self::EMAIL,
             'password' => self::PASSWORD,
         ]);
 

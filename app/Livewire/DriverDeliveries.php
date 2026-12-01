@@ -29,7 +29,6 @@ class DriverDeliveries extends Component
         $driverStatus = match ($status) {
             'in_transit' => 'in_transit',
             'delivered' => 'delivered',
-            'completed' => 'completed',
             default => null,
         };
 

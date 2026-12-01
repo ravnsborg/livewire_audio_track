@@ -76,7 +76,7 @@ return new class extends Migration
             $table->foreignId('driver_id')->constrained();
             $table->foreignId('client_location_id')->constrained();
             $table->foreignId('kit_id')->constrained();
-            $table->enum('status', ['staged', 'in_transit', 'delivered', 'completed'])->default('staged');
+            $table->enum('status', ['staged', 'in_transit', 'delivered'])->default('staged');
             $table->unsignedInteger('queue_position')->default(0);
             $table->string('token', 64)->unique();
             $table->timestamp('delivery_datetime')->nullable();

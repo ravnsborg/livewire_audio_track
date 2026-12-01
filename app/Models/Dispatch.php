@@ -21,7 +21,6 @@ class Dispatch extends Model
         'staged' => 'Staged',
         'in_transit' => 'In Transit',
         'delivered' => 'Delivered',
-        'completed' => 'Completed',
     ];
 
     /** @use HasFactory<DispatchFactory> */

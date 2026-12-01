@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    private const EMAIL = 'ravnsborg@gmail.com';
+    private const EMAIL = 'admin@audiotrack.com';
 
     private const PASSWORD = 'admin';
 

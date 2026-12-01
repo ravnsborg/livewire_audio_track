@@ -137,7 +137,7 @@ test('drivers can reset their own dispatch to each non-staged status and see its
 
     $previousStatus = 'delivered';
 
-    foreach (['in_transit', 'delivered', 'completed'] as $status) {
+    foreach (['in_transit', 'delivered'] as $status) {
         $component->call('updateStatus', $dispatch->id, $status)
             ->assertHasNoErrors()
             ->assertDispatched('toast-show', duration: 5000)
@@ -198,7 +198,6 @@ test('driver delivery cards offer each status except staged', function () {
         ->test(DriverDeliveries::class)
         ->assertSee('Set In Transit')
         ->assertSee('Set Delivered')
-        ->assertSee('Set Completed')
         ->assertDontSee('Set Staged');
 });
 
@@ -212,7 +211,7 @@ test('drivers cannot update another drivers dispatch', function () {
 
     Livewire::actingAs($user)
         ->test(DriverDeliveries::class)
-        ->call('updateStatus', $dispatch->id, 'completed')
+        ->call('updateStatus', $dispatch->id, 'delivered')
         ->assertStatus(404);
 });
 

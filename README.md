@@ -1,6 +1,6 @@
 # Livewire Audio Track
 
-A Laravel application for managing audio equipment inventory and deliveries. The admin interface is built with Livewire and includes management pages for users, item categories, items, kits, clients, client locations, and dispatches.
+A Laravel application for managing audio equipment inventory and deliveries. The Livewire staff interface includes management pages for users, item categories, items, kits, clients, client locations, and dispatches, alongside a dedicated driver portal for managing daily deliveries.
 
 ## Requirements
 
@@ -41,16 +41,26 @@ npm run build
 
 Public registration is not enabled. The main seeder creates a verified local account so you can sign in after `php artisan migrate --seed`:
 
-- Email: `ravnsborg@gmail.com`
+- Email: `admin@audiotrack.com`
 - Password: `admin`
 
 These are development-only credentials. Running the seeder resets this account's password to `admin`; do not use these credentials outside a local environment.
 
-## Driver deliveries
+## Staff dashboard
 
-All users sign in through `/login`. After authentication, users with an active driver profile are sent to `/driver`; other users are sent to `/dashboard`. Drivers cannot access staff dashboard, management, or settings pages. The driver portal keeps its own layout without the staff sidebar and lists only that driver's deliveries scheduled for today. Drivers can set any dispatch status except Staged; status transitions are recorded in dispatch history, and the portal displays the dispatch's last updated time. Location links open Google Maps in a new tab.
+The staff dashboard at `/dashboard` gives an at-a-glance view of total kits, kits in transit, kits pending cleaning, and today's dispatches. Dispatches are shown with their client location, kit, driver, status, and queue position.
 
-The demo driver created by the seeders can sign in with `dylan.brody@example.test` / `admin`. These are development-only credentials; do not use them outside a local environment.
+![Staff dashboard showing kit summaries and today's dispatches](docs/screenshots/dashboard_portal.png)
+
+## Driver portal
+
+The driver portal at `/driver` has a focused layout for the day's assigned deliveries. Each delivery shows its client location, assigned kit, status, and scheduled time. Drivers can open the location in Google Maps and update the status to In Transit or Delivered; status changes are recorded in dispatch history, and the last-updated time is shown.
+
+![Driver portal showing today's deliveries and status controls](docs/screenshots/driver_portal.png)
+
+All users sign in through `/login`. After authentication, users with an active driver profile are sent to `/driver`; other users are sent to `/dashboard`. Drivers cannot access staff management or settings pages.
+
+The demo driver created by the seeders can sign in with `joedriver@audiotrack.com` / `admin`. These are development-only credentials; do not use them outside a local environment.
 
 ## Demo data
 
@@ -73,20 +83,3 @@ Run the Pest test suite with:
 ```bash
 php artisan test
 ```
-
-## Main routes
-
-Staff management pages require an authenticated, verified account.
-
-| Page | Path |
-| --- | --- |
-| Login | `/login` |
-| Dashboard | `/dashboard` |
-| Driver deliveries | `/driver` |
-| Users | `/users` |
-| Item categories | `/categories` |
-| Items | `/items` |
-| Kits | `/kits` |
-| Clients | `/clients` |
-| Client locations | `/client-locations` |
-| Dispatches | `/dispatches` |

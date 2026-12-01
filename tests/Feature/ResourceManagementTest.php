@@ -343,11 +343,11 @@ it('creates dispatches and rejects negative queue positions', function () {
 });
 
 it('applies dispatch status filters to every search match', function () {
-    Dispatch::factory()->create(['status' => 'completed']);
+    Dispatch::factory()->create(['status' => 'delivered']);
 
     Livewire::test(DispatchManager::class)
         ->set('statusFilter', 'staged')
-        ->set('search', 'completed')
+        ->set('search', 'delivered')
         ->assertSee('No dispatches found.');
 });
 
@@ -359,7 +359,7 @@ it('records dispatch status changes made in the management page', function () {
         ->set('form.driver_id', $dispatch->driver_id)
         ->set('form.client_location_id', $dispatch->client_location_id)
         ->set('form.kit_id', $dispatch->kit_id)
-        ->set('form.status', 'completed')
+        ->set('form.status', 'delivered')
         ->set('form.queue_position', $dispatch->queue_position)
         ->set('form.delivery_datetime', '')
         ->call('save')
@@ -368,7 +368,7 @@ it('records dispatch status changes made in the management page', function () {
     $this->assertDatabaseHas('dispatch_status_histories', [
         'dispatch_id' => $dispatch->id,
         'previous_status' => 'staged',
-        'new_status' => 'completed',
+        'new_status' => 'delivered',
         'changed_by_user_id' => auth()->id(),
     ]);
 });
